@@ -11,7 +11,7 @@ export type SendGlyph = 'send' | 'schedule' | 'edit';
 // * the plane is the Telegram logo, which is not mirrored anywhere else: as a send button it flies along the line
 // * (`.icon-mirror`), not the clock or the check that take its place
 const GLYPHS: {[type in SendGlyph]: [Icon, ...string[]]} = {
-  send: ['logo', 'icon-mirror'],
+  send: ['arrow_up'],
   schedule: ['schedule'],
   edit: ['check']
 };

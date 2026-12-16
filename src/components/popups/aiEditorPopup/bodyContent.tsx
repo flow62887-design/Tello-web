@@ -328,7 +328,7 @@ export const AiEditorPopupBodyContent = () => {
                   aria-label={I18n.format('Send', true)}
                   onClick={handleSendClick}
                 >
-                  <IconTsx class={classNames(styles.roundButtonIcon, 'icon-mirror')} icon='logo' />
+                  <IconTsx class={classNames(styles.roundButtonIcon, 'icon-mirror')} icon='arrow_up' />
                 </Button>
                 <Show when={!isScheduled}>
                   <SelectedEffect effect={effect} />

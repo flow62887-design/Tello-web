@@ -104,7 +104,7 @@ export default class AiSendFlight {
     this.shake = document.createElement('div');
     this.shake.className = styles.shake;
     Object.assign(this.shake.style, {left: center.x + 'px', top: center.y + 'px'});
-    this.plane = Icon('logo', styles.plane, 'icon-mirror');
+    this.plane = Icon('arrow_up', styles.plane, 'icon-mirror');
     Object.assign(this.plane.style, {
       left: -glyph.width / 2 + 'px',
       top: -glyph.height / 2 + 'px',

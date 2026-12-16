@@ -67,7 +67,7 @@ const InputFieldMessage = (props: InputFieldMessageProps) => {
       >
         <Show
           when={props.stars?.() ?? 0}
-          fallback={<IconTsx icon="logo" class={_additionalClass + '-icon icon-mirror'} />}
+          fallback={<IconTsx icon="arrow_up" class={_additionalClass + '-icon icon-mirror'} />}
         >
           <span class={_additionalClass + '-inner'}>
             <IconTsx icon="star" class={_additionalClass + '-inner-star'} />
