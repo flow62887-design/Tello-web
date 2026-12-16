@@ -1,6 +1,6 @@
 {
-    "name": "Telegram Web",
-    "short_name": "Telegram Web",
+    "name": "Tello",
+    "short_name": "Tello",
     "id": "/k/",
     "start_url": "./",
     "scope": "./",

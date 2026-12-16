@@ -33,7 +33,7 @@ const App = {
 };
 
 export function getAppVersionText() {
-  return `Telegram Web${App.suffix} ${App.version} (${App.build})`;
+  return `Tello${App.suffix} ${App.version} (${App.build})`;
 }
 
 if(App.isMainDomain) {

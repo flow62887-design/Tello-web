@@ -1,0 +1,349 @@
+// Tello Liquid Glass identity: translucent surfaces over a navy/teal/violet
+// backdrop, bright hairline borders and soft depth. Bars and panels blur what
+// is behind them; message bubbles stay unblurred for scroll performance.
+//
+// Technique adapted (no code copied) from MIT-licensed web liquid-glass
+// projects, compatible with this GPL v3 tree: kubai087/glasswork (rim-only
+// refraction, dispersion fringe, lit rim caps, low blur + saturation lift),
+// deepika-builds/liquid-glass (neutral interior, chromatic stagger, frosted
+// fallback, color-interpolation-filters="sRGB") and nordify/css-liquid-glass
+// (Fresnel-style edge light, frosted fallback where url() filters are absent).
+// Their JS displacement-map generators are deliberately not vendored: a
+// per-element canvas map + resize observer on every bar/menu is too heavy for
+// a chat client, so refraction here is a small static SVG displacement on
+// bars/panels only, layered over a plain-blur fallback declaration.
+:root {
+  --tello-glass-border: rgba(255, 255, 255, .55);
+  --tello-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .65);
+  --tello-glass-shadow: 0 8px 32px rgba(10, 25, 60, .18);
+  // Rim light: lit top cap, soft inner thickness, teal/violet dispersion
+  // fringe on the inline edges, darker bottom lip. This is the edge
+  // refraction cue that survives in every browser, with or without url().
+  --tello-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, .7),
+    inset 0 -1px 0 rgba(10, 25, 60, .18),
+    inset 1px 0 0 rgba(20, 184, 166, .35),
+    inset -1px 0 0 rgba(124, 92, 214, .35),
+    inset 0 10px 18px -12px rgba(255, 255, 255, .55),
+    inset 0 -12px 20px -14px rgba(10, 25, 60, .35);
+  --tello-glass-blur: blur(18px) saturate(175%) brightness(1.05);
+  // Static displacement, kept subtle: it bends the backdrop behind bars and
+  // panels, never bubbles or the chat scroll path. Chromium runs url()
+  // filters in backdrop-filter; elsewhere the blur declaration before it (or
+  // the translucent tint alone) is the fallback.
+  --tello-glass-refract:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.019' numOctaves='2' seed='7' result='n'/%3E%3CfeGaussianBlur in='n' stdDeviation='1.2' result='s'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='s' scale='10' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/svg%3E#t")
+    blur(12px) saturate(175%) brightness(1.04);
+  --tello-specular: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .22) 46%, rgba(20, 184, 166, .12) 52%, transparent 64%);
+  --tello-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --tello-jelly: cubic-bezier(.22, 1.4, .36, 1);
+}
+
+.night {
+  --tello-glass-border: rgba(255, 255, 255, .16);
+  --tello-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .18);
+  --tello-glass-shadow: 0 8px 32px rgba(0, 0, 0, .45);
+  --tello-glass-rim:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 -1px 0 rgba(0, 0, 0, .4),
+    inset 1px 0 0 rgba(20, 184, 166, .28),
+    inset -1px 0 0 rgba(157, 123, 255, .3),
+    inset 0 10px 18px -12px rgba(255, 255, 255, .16),
+    inset 0 -12px 20px -14px rgba(0, 0, 0, .55);
+  --tello-glass-blur: blur(18px) saturate(165%) brightness(.94);
+  --tello-specular: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .13) 46%, rgba(20, 184, 166, .1) 52%, transparent 64%);
+}
+
+body {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgba(124, 92, 214, .35), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, rgba(20, 184, 166, .32), transparent 60%),
+    linear-gradient(150deg, #0b1e3a, #123 55%, #1b1040) !important;
+}
+
+// Columns: plain blur only. They are the largest surfaces on screen, so no
+// displacement and no animated specular sweep here.
+#column-left,
+#column-right {
+  background-color: color-mix(in srgb, var(--surface-color) 78%, transparent) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 22%);
+  -webkit-backdrop-filter: var(--tello-glass-blur);
+  backdrop-filter: var(--tello-glass-blur);
+  border-inline-end: 1px solid var(--tello-glass-border);
+}
+
+// Floating bars and panels: blur fallback first, refraction on top where
+// url() backdrop filters run. Tint stays dense enough to read over an
+// unblurred backdrop if a browser accepts url() but paints no filter.
+.topbar,
+.sidebar-header,
+.topbar-floating-plates,
+.chat-input-main-container .rows-wrapper-wrapper,
+.chat-input .input-message-container,
+.popup-container,
+.btn-menu {
+  background-color: color-mix(in srgb, var(--surface-color) 84%, transparent) !important;
+  background-image: var(--tello-specular);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+  -webkit-backdrop-filter: var(--tello-glass-blur);
+  backdrop-filter: var(--tello-glass-blur);
+  border: 1px solid var(--tello-glass-border);
+  box-shadow: var(--tello-glass-rim), var(--tello-glass-shadow);
+}
+
+@supports (backdrop-filter: url("#tello-glass")) {
+  .topbar,
+  .sidebar-header,
+  .topbar-floating-plates,
+  .chat-input-main-container .rows-wrapper-wrapper,
+  .chat-input .input-message-container,
+  .popup-container,
+  .btn-menu {
+    backdrop-filter: var(--tello-glass-refract);
+  }
+}
+
+.chat-input-main-container .rows-wrapper-wrapper,
+.chat-input .input-message-container {
+  border-radius: 1.5rem;
+}
+
+// Specular sweep: an animation, not a transition, so it never replaces the
+// transform/opacity transitions these surfaces already own. The gradient is
+// off-canvas at both ends, so removing the animation snaps invisibly.
+@keyframes tello-specular-sweep {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+
+@media (hover: hover) {
+  .topbar:hover,
+  .sidebar-header:hover {
+    animation: tello-specular-sweep .9s var(--tello-jelly) 1 forwards;
+  }
+}
+
+.chat-input-main-container .rows-wrapper-wrapper:focus-within,
+.chat-input .input-message-container:focus-within {
+  animation: tello-specular-sweep .9s var(--tello-jelly) 1 forwards;
+}
+
+// Floating glass controls and circular glass buttons. `scale` is used
+// instead of `transform` so jelly feedback never fights the transforms that
+// position these controls (corner buttons, send/record swap, menus).
+.topbar .btn-icon,
+.sidebar-header .btn-icon,
+.chat-input .btn-icon,
+.chat-secondary-button {
+  background-color: color-mix(in srgb, var(--surface-color) 62%, transparent);
+  background-image: var(--tello-specular);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  border: 1px solid var(--tello-glass-border);
+  box-shadow: var(--tello-glass-rim), 0 6px 20px rgba(10, 25, 60, .16);
+  // Opacity stays in the list: the composer fades its icon buttons in/out.
+  transition:
+    scale .45s var(--tello-spring),
+    background-color .25s ease,
+    box-shadow .35s var(--tello-jelly),
+    opacity .2s ease,
+    color .15s ease-in-out;
+}
+
+.chat-input .btn-send {
+  background-image: linear-gradient(135deg, #14b8a6, #7c5cd6);
+  border: 1px solid var(--tello-glass-border);
+  box-shadow: var(--tello-glass-rim), 0 8px 24px rgba(20, 184, 166, .35);
+  transition:
+    scale .45s var(--tello-spring),
+    box-shadow .35s var(--tello-jelly),
+    opacity .2s ease;
+
+  &.disabled {
+    background-image: none;
+    box-shadow: none;
+  }
+}
+
+// The corner FAB keeps its white glyph, so it takes the accent gradient
+// instead of the translucent surface tint. Its base transition is
+// !important, so the jelly is added beside the transform it already owns,
+// at full animation level only.
+.btn-corner {
+  background-image: linear-gradient(135deg, #14b8a6, #7c5cd6);
+  border: 1px solid var(--tello-glass-border);
+  box-shadow: var(--tello-glass-rim), 0 10px 28px rgba(20, 184, 166, .35) !important;
+}
+
+body.animation-level-2 {
+  .btn-corner {
+    transition:
+      transform var(--btn-corner-transition),
+      scale .45s var(--tello-spring) !important;
+  }
+
+  .bubbles-corner-button {
+    transition:
+      transform var(--transition-standard-in),
+      scale .45s var(--tello-spring),
+      background-color .25s ease,
+      box-shadow .35s var(--tello-jelly),
+      opacity .2s ease;
+  }
+}
+
+@media (hover: hover) {
+  .topbar .btn-icon:hover,
+  .sidebar-header .btn-icon:hover,
+  .chat-input .btn-icon:hover,
+  .chat-input .btn-send:hover,
+  .btn-corner:hover,
+  .chat-secondary-button:hover {
+    scale: 1.08;
+    animation: tello-specular-sweep .7s var(--tello-jelly) 1 forwards;
+  }
+}
+
+.topbar .btn-icon:active,
+.sidebar-header .btn-icon:active,
+.chat-input .btn-icon:active,
+.chat-input .btn-send:active,
+.btn-corner:active,
+.chat-secondary-button:active {
+  scale: .9;
+  transition-duration: .12s;
+}
+
+.topbar .btn-icon:focus-visible,
+.sidebar-header .btn-icon:focus-visible,
+.chat-input .btn-icon:focus-visible,
+.chat-input .btn-send:focus-visible,
+.btn-corner:focus-visible,
+.chat-secondary-button:focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+// Bubbles: glass edge only. No blur, no refraction, no animated sweep on the
+// chat scroll path, ever.
+.bubble {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--tello-glass-border);
+  box-shadow: var(--tello-glass-highlight), 0 4px 18px rgba(10, 25, 60, .14);
+}
+
+.chatlist-chat {
+  border-radius: 1.125rem;
+
+  &.active {
+    background: linear-gradient(120deg, rgba(20, 184, 166, .28), rgba(124, 92, 214, .28)) !important;
+    border: 1px solid var(--tello-glass-border);
+    box-shadow: var(--tello-glass-rim);
+  }
+}
+
+// The app's own animation switch and the OS preference both stop the jelly
+// and the sweep; colour/opacity feedback from the base styles remains.
+body.animation-level-0 {
+  .topbar,
+  .sidebar-header,
+  .chat-input-main-container .rows-wrapper-wrapper,
+  .chat-input .input-message-container,
+  .topbar .btn-icon,
+  .sidebar-header .btn-icon,
+  .chat-input .btn-icon,
+  .chat-input .btn-send,
+  .btn-corner,
+  .chat-secondary-button {
+    animation: none !important;
+  }
+
+  .topbar .btn-icon,
+  .sidebar-header .btn-icon,
+  .chat-input .btn-icon,
+  .chat-input .btn-send,
+  .btn-corner,
+  .chat-secondary-button {
+    transition: none !important;
+
+    &:hover,
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .sidebar-header,
+  .chat-input-main-container .rows-wrapper-wrapper,
+  .chat-input .input-message-container,
+  .popup-container,
+  .topbar .btn-icon,
+  .sidebar-header .btn-icon,
+  .chat-input .btn-icon,
+  .chat-input .btn-send,
+  .btn-corner,
+  .chat-secondary-button {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .topbar .btn-icon,
+  .sidebar-header .btn-icon,
+  .chat-input .btn-icon,
+  .chat-input .btn-send,
+  .btn-corner,
+  .chat-secondary-button {
+    &:hover,
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #column-left,
+  #column-right,
+  .topbar,
+  .sidebar-header,
+  .topbar-floating-plates,
+  .chat-input-main-container .rows-wrapper-wrapper,
+  .chat-input .input-message-container,
+  .popup-container,
+  .btn-menu,
+  .topbar .btn-icon,
+  .sidebar-header .btn-icon,
+  .chat-input .btn-icon,
+  .chat-secondary-button {
+    background-color: var(--surface-color) !important;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  #column-left,
+  #column-right,
+  .topbar,
+  .sidebar-header,
+  .topbar-floating-plates,
+  .chat-input-main-container .rows-wrapper-wrapper,
+  .chat-input .input-message-container,
+  .popup-container,
+  .btn-menu,
+  .bubble {
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

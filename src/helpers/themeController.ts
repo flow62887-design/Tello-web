@@ -124,14 +124,14 @@ const colorMap: {
   }
 } = {
   day: {
-    'primary-color': '#3390ec',
-    'message-out-primary-color': '#5CA853',
+    'primary-color': '#0b8f8c',
+    'message-out-primary-color': '#7c5cd6',
     'message-background-color': '#ffffff',
     'surface-color': '#ffffff',
     'danger-color': '#df3f40',
     'primary-text-color': '#000000',
     'secondary-text-color': '#707579',
-    'saved-color': '#359AD4',
+    'saved-color': '#0b8f8c',
     'green-color': '#70b768',
     'background-color': '#f4f4f5',
     'body-background-color': '#ffffff',
@@ -141,14 +141,14 @@ const colorMap: {
     ...PAID_REACTION_OUTSIDE_DAY_COLORS
   },
   night: {
-    'primary-color': '#8774E1',
-    'message-out-primary-color': '#8774E1',
+    'primary-color': '#14b8a6',
+    'message-out-primary-color': '#9d7bff',
     'message-background-color': '#212121',
     'surface-color': '#212121',
     'danger-color': '#ff595a',
     'primary-text-color': '#ffffff',
     'secondary-text-color': '#aaaaaa',
-    'saved-color': '#8774E1',
+    'saved-color': '#14b8a6',
     'green-color': '#5CC85E',
     'background-color': '#181818',
     'body-background-color': '#181818',
