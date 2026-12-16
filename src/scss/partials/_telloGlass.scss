@@ -231,7 +231,7 @@ body.animation-level-2 {
 
 // Bubbles: glass edge only. No blur, no refraction, no animated sweep on the
 // chat scroll path, ever.
-.bubble {
+.bubble-content {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 1px solid var(--tello-glass-border);
@@ -339,7 +339,7 @@ body.animation-level-0 {
   .chat-input .input-message-container,
   .popup-container,
   .btn-menu,
-  .bubble {
+  .bubble-content {
     background-image: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -436,7 +436,7 @@ body {
   border: 1px solid var(--tello-glass-border);
 }
 
-.bubble {
+.bubble-content {
   border: 1px solid var(--tello-glass-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 6px 22px rgba(6, 16, 48, .2);
 }
