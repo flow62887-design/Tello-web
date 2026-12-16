@@ -1,10 +1,10 @@
 const lang = {
-  'Login.Title': 'Sign in to Telegram',
+  'Login.Title': 'Sign in to Tello',
   'Login.PhoneLabel': 'Phone Number',
   'Login.PhoneLabelInvalid': 'Phone Number Invalid',
   'Login.StartText': 'Please confirm your country code\nand enter your phone number.',
   'Login.Code.SentSms': 'We have sent you an SMS\nwith the code.',
-  'Login.Code.SentInApp': 'We have sent you a message in Telegram\nwith the code.',
+  'Login.Code.SentInApp': 'We have sent you a message in Tello\nwith the code.',
   'Login.Code.SentCall': 'We will call you and dictate\nthe code.',
   'Login.Code.SentEmail': 'Please check your email **%s** (don\'t forget the spam folder) and enter the code we just sent you.',
   'Login.Code.SentUnknown': 'Please check everything\nfor a code (type: %s)',
@@ -73,7 +73,7 @@ const lang = {
   'Login.QR.Help3': 'Point your phone at this screen to confirm login',
   'Login.QR.Cancel': 'Log in by phone number >',
   'Login.QR.Login': 'Log in by QR Code >',
-  'Login.QR.Subtitle': 'Scan with Telegram app on your phone',
+  'Login.QR.Subtitle': 'Scan the code with your phone',
   // the link target stays empty on purpose: tweb's formatter takes the anchor from the arguments
   // for `[]()`, while a `%1$@` inside the target makes it start looking at argument 1 and crash
   // on the missing one (the macOS string this came from substitutes the url into the target)
