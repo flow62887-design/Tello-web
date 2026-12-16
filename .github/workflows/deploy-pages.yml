@@ -30,6 +30,16 @@ jobs:
           VITE_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           VITE_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: pnpm exec vite build
+      # vite.config.ts sets copyPublicDir:false, so public/ (icon font
+      # assets/fonts/tgico.*, emoji, manifests) never reaches dist and
+      # icons render as empty boxes. Copy it over, keeping the built
+      # index.html (public/index.html is a stale prebuilt copy).
+      - name: Copy public assets into dist (icon font, emoji, manifests)
+        run: |
+          cp dist/index.html /tmp/built-index.html
+          cp -r public/. dist/
+          cp /tmp/built-index.html dist/index.html
+          test -f dist/assets/fonts/tgico.woff
       - uses: actions/configure-pages@v5
         with:
           enablement: true
